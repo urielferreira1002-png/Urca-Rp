@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Whitelist — Admin Urca RP</title>
+  <link rel="stylesheet" href="main.css">
+</head>
+<body data-page="whitelist">
+<div class="app-layout">
+  <div class="main-content">
+    <header class="page-header">
+      <button class="hamburger" id="hamburgerBtn"><span></span><span></span><span></span></button>
+      <span class="page-header-title">📋 Gerenciar Whitelist</span>
+    </header>
+
+    <main class="page-body">
+      <div class="card mb-lg">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <div style="color:var(--text-secondary)">Analise e revise aplicações de entrada no servidor.</div>
+          <select id="wlStatusFilter" class="form-control" style="max-width:220px">
+            <option value="pending">Pendentes</option>
+            <option value="approved">Aprovadas</option>
+            <option value="rejected">Recusadas</option>
+            <option value="revision">Em revisão</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">Aplicações</div></div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Usuário</th>
+                <th>Personagem</th>
+                <th>Status</th>
+                <th>Data</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="wlTableBody">
+              <tr><td colspan="6" class="text-center"><div class="spinner spinner-sm" style="margin:auto"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="wlPagination"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="modal-overlay" id="wlModal">
+  <div class="modal" style="max-width:760px">
+    <div class="modal-header">
+      <div class="modal-title">Analisar Aplicação</div>
+      <button class="modal-close" onclick="closeWlModal()">×</button>
+    </div>
+    <input type="hidden" id="wlModalId">
+    <div class="grid-2" style="gap:16px;margin-bottom:16px">
+      <div class="card card-sm">
+        <div class="card-title" style="margin-bottom:10px">Jogador</div>
+        <div><strong id="wlUsername"></strong></div>
+        <div id="wlCharName" style="color:var(--text-secondary);margin-top:6px"></div>
+      </div>
+      <div class="card card-sm">
+        <div class="card-title" style="margin-bottom:10px">Experiência</div>
+        <div id="wlExperience" style="color:var(--text-secondary);line-height:1.7"></div>
+      </div>
+    </div>
+    <div class="card card-sm" style="margin-bottom:12px">
+      <div class="card-title" style="margin-bottom:10px">Backstory</div>
+      <div id="wlBackstory" style="color:var(--text-secondary);line-height:1.8;white-space:pre-wrap"></div>
+    </div>
+    <div class="card card-sm" style="margin-bottom:16px">
+      <div class="card-title" style="margin-bottom:10px">Conhecimento do Servidor</div>
+      <div id="wlKnowledge" style="color:var(--text-secondary);line-height:1.8;white-space:pre-wrap"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Observações do revisor</label>
+      <textarea id="wlNotes" class="form-control" rows="4" placeholder="Notas para o jogador ou equipe"></textarea>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-secondary" onclick="reviewWhitelist('revision')">Pedir Revisão</button>
+      <button class="btn btn-danger" onclick="reviewWhitelist('rejected')">Recusar</button>
+      <button class="btn btn-success" onclick="reviewWhitelist('approved')">Aprovar</button>
+    </div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/notifications.js"></script>
+<script src="/js/sidebar.js"></script>
+<script src="/js/main.js"></script>
+<script>if (Api.isLoggedIn()) renderSidebar('admin');</script>
+<script src="/js/admin.js"></script>
+</body>
+</html>

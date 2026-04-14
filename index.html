@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel Admin — Urca RP</title>
+  <link rel="stylesheet" href="main.css">
+</head>
+<body data-page="dashboard">
+<div class="app-layout">
+  <div class="main-content">
+    <header class="page-header">
+      <button class="hamburger" id="hamburgerBtn"><span></span><span></span><span></span></button>
+      <span class="page-header-title">⚙️ Painel Administrativo</span>
+    </header>
+
+    <main class="page-body">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon">👥</div><div><div class="stat-value" id="statUsers">0</div><div class="stat-label">Usuários Totais</div></div></div>
+        <div class="stat-card"><div class="stat-icon">🟢</div><div><div class="stat-value" id="statActiveUsers">0</div><div class="stat-label">Usuários Ativos</div></div></div>
+        <div class="stat-card"><div class="stat-icon">📋</div><div><div class="stat-value" id="statPendingWL">0</div><div class="stat-label">Whitelist Pendente</div></div></div>
+        <div class="stat-card"><div class="stat-icon">🎫</div><div><div class="stat-value" id="statOpenTickets">0</div><div class="stat-label">Tickets Abertos</div></div></div>
+        <div class="stat-card"><div class="stat-icon">🚨</div><div><div class="stat-value" id="statPendingReports">0</div><div class="stat-label">Denúncias Pendentes</div></div></div>
+        <div class="stat-card"><div class="stat-icon">📈</div><div><div class="stat-value" id="statNewUsersWeek">0</div><div class="stat-label">Novos Esta Semana</div></div></div>
+      </div>
+
+      <div class="grid-2" style="margin-top:24px">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Acesso Rápido</div></div>
+          <div style="display:grid;gap:10px">
+            <a href="/admin/users.html" class="btn btn-secondary">Gerenciar Usuários</a>
+            <a href="/admin/whitelist.html" class="btn btn-secondary">Analisar Whitelist</a>
+            <a href="/admin/tickets.html" class="btn btn-secondary">Ver Tickets</a>
+            <a href="/admin/logs.html" class="btn btn-secondary">Auditoria</a>
+            <a href="/admin/announcements.html" class="btn btn-secondary">Anúncios</a>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Resumo</div></div>
+          <p style="color:var(--text-secondary);line-height:1.8;font-size:.9rem">
+            Esta área centraliza a operação da staff: aprovação de whitelist, atendimento de tickets,
+            gestão de usuários e publicação de anúncios oficiais para a comunidade Urca RP.
+          </p>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/notifications.js"></script>
+<script src="/js/sidebar.js"></script>
+<script src="/js/main.js"></script>
+<script>
+if (Api.isLoggedIn()) renderSidebar('admin');
+</script>
+<script src="/js/admin.js"></script>
+</body>
+</html>

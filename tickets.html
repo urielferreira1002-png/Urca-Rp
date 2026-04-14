@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tickets — Admin Urca RP</title>
+  <link rel="stylesheet" href="main.css">
+</head>
+<body data-page="tickets">
+<div class="app-layout">
+  <div class="main-content">
+    <header class="page-header">
+      <button class="hamburger" id="hamburgerBtn"><span></span><span></span><span></span></button>
+      <span class="page-header-title">🎫 Tickets da Staff</span>
+    </header>
+
+    <main class="page-body">
+      <div class="card mb-lg">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <div style="color:var(--text-secondary)">Visualize e acompanhe tickets de todos os usuários.</div>
+          <select id="ticketStatusFilter" class="form-control" style="max-width:220px">
+            <option value="">Todos os status</option>
+            <option value="open">Abertos</option>
+            <option value="in_progress">Em andamento</option>
+            <option value="waiting_user">Aguardando usuário</option>
+            <option value="closed">Fechados</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">Fila de Tickets</div></div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Número</th>
+                <th>Usuário</th>
+                <th>Assunto</th>
+                <th>Status</th>
+                <th>Atualizado</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="ticketsTableBody">
+              <tr><td colspan="6" class="text-center"><div class="spinner spinner-sm" style="margin:auto"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/notifications.js"></script>
+<script src="/js/sidebar.js"></script>
+<script src="/js/main.js"></script>
+<script>if (Api.isLoggedIn()) renderSidebar('admin');</script>
+<script src="/js/admin.js"></script>
+</body>
+</html>

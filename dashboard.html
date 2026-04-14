@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Urca RP</title>
+  <link rel="stylesheet" href="main.css">
+</head>
+<body>
+<div class="app-layout">
+  <!-- Sidebar (injetada por sidebar.js) -->
+
+  <div class="main-content">
+    <header class="page-header">
+      <button class="hamburger" id="hamburgerBtn"><span></span><span></span><span></span></button>
+      <span class="page-header-title">🏠 Dashboard</span>
+      <div class="header-actions">
+        <div style="position:relative">
+          <button class="btn btn-ghost btn-square" id="notifBtn" onclick="toggleNotifPanel()" title="Notificações">
+            🔔
+          </button>
+          <span class="nav-badge hidden" id="notifBadge" style="position:absolute;top:-4px;right:-4px">0</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-body">
+      <!-- Boas-vindas -->
+      <div style="margin-bottom:24px">
+        <h2 class="display-font">Olá, <span class="text-accent" id="welcomeName">jogador</span>! 👋</h2>
+        <p style="color:var(--text-secondary);margin-top:4px">Bem-vindo ao painel da Urca RP.</p>
+      </div>
+
+      <!-- Status do servidor -->
+      <div class="card" style="margin-bottom:20px;padding:16px">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <span class="dot-online" id="serverStatus" style="width:10px;height:10px"></span>
+          <strong id="serverName">Urca RP</strong>
+          <span style="color:var(--text-muted);font-size:.85rem"> — </span>
+          <span id="playerCount" style="font-size:.875rem;color:var(--text-secondary)">—</span>
+          <span style="margin-left:auto;font-size:.8rem;color:var(--text-muted)" id="serverIp"></span>
+          <button class="btn btn-primary btn-sm" onclick="copyIp()">🎮 Conectar</button>
+        </div>
+      </div>
+
+      <!-- Stats pessoais -->
+      <div class="stats-grid" style="margin-bottom:24px">
+        <div class="stat-card">
+          <div class="stat-icon">📋</div>
+          <div>
+            <div class="stat-value" id="statWhitelistStatus">—</div>
+            <div class="stat-label">Status Whitelist</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🎫</div>
+          <div>
+            <div class="stat-value" id="statTickets">0</div>
+            <div class="stat-label">Meus Tickets</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🎮</div>
+          <div>
+            <div class="stat-value" id="statPlayerID">—</div>
+            <div class="stat-label">ID no Servidor</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">👑</div>
+          <div>
+            <div class="stat-value" id="statRole">—</div>
+            <div class="stat-label">Cargo</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grid: ações rápidas + anúncios -->
+      <div style="display:grid;grid-template-columns:1fr 1.5fr;gap:20px" id="dashboardGrid">
+        <!-- Ações rápidas -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">⚡ Ações Rápidas</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <a href="/chat.html" class="btn btn-secondary" style="justify-content:flex-start">
+              💬 Abrir Chat
+            </a>
+            <a href="/whitelist.html" class="btn btn-secondary" style="justify-content:flex-start">
+              📋 Ver Whitelist
+            </a>
+            <a href="/tickets.html" class="btn btn-secondary" style="justify-content:flex-start">
+              🎫 Abrir Ticket
+            </a>
+            <a href="/reports.html" class="btn btn-secondary" style="justify-content:flex-start">
+              🚨 Fazer Denúncia
+            </a>
+            <a href="/profile.html" class="btn btn-secondary" style="justify-content:flex-start">
+              👤 Meu Perfil
+            </a>
+            <div id="staffActions" style="display:none;flex-direction:column;gap:8px;margin-top:4px;padding-top:8px;border-top:1px solid var(--border)">
+              <a href="/admin/" class="btn btn-primary" style="justify-content:flex-start">
+                ⚙️ Painel Admin
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Anúncios -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📢 Últimos Anúncios</div>
+            <a href="/index.html#server" class="btn btn-ghost btn-sm">Ver Todos</a>
+          </div>
+          <div id="announcementsList">
+            <div class="loading-state" style="padding:20px"><div class="spinner spinner-sm"></div></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Painel de notificações -->
+<div id="notifPanel" style="
+  display:none;position:fixed;top:64px;right:16px;
+  width:320px;background:var(--bg-surface);border:1px solid var(--border);
+  border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);z-index:200;
+  max-height:400px;overflow-y:auto;
+">
+  <div style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+    <strong style="font-size:.9rem">Notificações</strong>
+    <button class="btn btn-ghost btn-sm" onclick="markAllRead()">Marcar todas</button>
+  </div>
+  <div id="notifList"></div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/notifications.js"></script>
+<script src="/js/sidebar.js"></script>
+<script src="/js/main.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  if (!Api.requireAuth()) return;
+
+  renderSidebar('dashboard');
+  initSidebar();
+  initHamburger();
+
+  const user = Api.getUser();
+  if (user) {
+    document.getElementById('welcomeName').textContent = user.username;
+    document.getElementById('statRole').textContent = user.role;
+  }
+
+  const isStaffUser = user && ['helper','moderator','admin','owner'].includes(user.role);
+  if (isStaffUser) {
+    document.getElementById('staffActions').style.display = 'flex';
+  }
+
+  await loadServerStatus();
+  await loadDashboard();
+  await loadUserStats();
+  await loadUnreadNotifications();
+
+  setInterval(loadServerStatus, 30000);
+});
+
+async function loadUserStats() {
+  try {
+    const profile = await Api.get('/users/profile');
+    if (profile.stats) {
+      document.getElementById('statTickets').textContent = profile.stats.total_tickets;
+      const wlStatus = profile.stats.whitelist_status;
+      document.getElementById('statWhitelistStatus').innerHTML = wlStatus
+        ? getStatusBadge(wlStatus)
+        : '<span style="color:var(--text-muted);font-size:.875rem">Não enviada</span>';
+    }
+    if (profile.player_id) {
+      document.getElementById('statPlayerID').textContent = profile.player_id;
+    }
+  } catch {}
+}
+
+window.toggleNotifPanel = function() {
+  const panel = document.getElementById('notifPanel');
+  panel.style.display = panel.style.display === 'none' ? '' : 'none';
+  if (panel.style.display !== 'none') {
+    markNotificationsRead();
+  }
+};
+
+window.markAllRead = async function() {
+  await markNotificationsRead();
+  document.getElementById('notifPanel').style.display = 'none';
+};
+
+document.addEventListener('click', (e) => {
+  const panel = document.getElementById('notifPanel');
+  const btn   = document.getElementById('notifBtn');
+  if (panel && btn && !panel.contains(e.target) && !btn.contains(e.target)) {
+    panel.style.display = 'none';
+  }
+});
+
+window.copyIp = function() {
+  const ip = document.getElementById('serverIp')?.textContent;
+  if (!ip) { Toast.warning('IP não disponível.'); return; }
+  navigator.clipboard?.writeText(ip).then(() => Toast.success('IP copiado!'));
+};
+</script>
+<style>
+.notif-item {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.notif-item:last-child { border-bottom: none; }
+.notif-item:hover { background: var(--bg-elevated); }
+.notif-item.unread { border-left: 3px solid var(--accent); }
+.notif-title   { font-size: .875rem; font-weight: 600; margin-bottom: 2px; }
+.notif-message { font-size: .8rem; color: var(--text-secondary); }
+.notif-time    { font-size: .72rem; color: var(--text-muted); margin-top: 4px; }
+
+@media(max-width:700px) {
+  #dashboardGrid { grid-template-columns: 1fr; }
+}
+</style>
+</body>
+</html>

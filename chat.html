@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chat — Urca RP</title>
+  <link rel="stylesheet" href="main.css">
+  <link rel="stylesheet" href="chat.css">
+</head>
+<body>
+<div class="app-layout" style="height:100vh;overflow:hidden">
+  <div class="main-content" style="overflow:hidden;display:flex;flex-direction:column">
+    <!-- Chat header mobile -->
+    <header class="page-header">
+      <button class="hamburger" id="hamburgerBtn"><span></span><span></span><span></span></button>
+      <button class="btn btn-ghost btn-sm" id="toggleChannelsBtn" title="Canais">☰ Canais</button>
+      <span id="chatCurrentChannel" style="font-weight:600">Selecione um canal</span>
+    </header>
+
+    <!-- Chat layout -->
+    <div class="chat-layout" style="flex:1;min-height:0">
+      <!-- Channels sidebar -->
+      <div class="chat-channels-sidebar" id="channelsSidebar">
+        <div class="channels-header">
+          <span>💬 Comunidade</span>
+          <button class="btn btn-ghost btn-sm" id="closeChannelsBtn" style="display:none">×</button>
+        </div>
+        <div id="channelList" class="channel-list-wrap">
+          <div style="padding:16px;text-align:center"><div class="spinner spinner-sm"></div></div>
+        </div>
+      </div>
+
+      <!-- Chat main -->
+      <div class="chat-main">
+        <!-- Messages area -->
+        <div class="chat-messages-area" id="messagesArea">
+          <div class="empty-state" id="noChannelState">
+            <div class="empty-icon">💬</div>
+            <h3>Selecione um canal</h3>
+            <p>Escolha um canal na lista à esquerda para começar a conversar.</p>
+          </div>
+        </div>
+
+        <!-- Typing indicator -->
+        <div class="typing-indicator" id="typingIndicator" style="display:none"></div>
+
+        <!-- Chat input -->
+        <div class="chat-input-area" id="chatInputWrap" style="display:none">
+          <div class="chat-input-row">
+            <textarea
+              id="messageInput"
+              class="chat-input"
+              placeholder="Mensagem #geral"
+              rows="1"
+              maxlength="2000"
+            ></textarea>
+            <button class="btn btn-primary btn-icon" id="sendBtn" title="Enviar (Enter)">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2L15 22 11 13 2 9l20-7z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="chat-readonly-notice" id="readonlyNotice" style="display:none">
+          🔒 Este canal é somente leitura.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.socket.io/4.6.0/socket.io.min.js" crossorigin="anonymous"></script>
+<script src="/js/api.js"></script>
+<script src="/js/notifications.js"></script>
+<script src="/js/sidebar.js"></script>
+<script src="/js/main.js"></script>
+<script src="/js/chat.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  if (!Api.requireAuth()) return;
+  renderSidebar('chat');
+  initSidebar(); initHamburger();
+  initChat();
+
+  // Toggle channels on mobile
+  document.getElementById('toggleChannelsBtn').addEventListener('click', () => {
+    document.getElementById('channelsSidebar').classList.toggle('open');
+    document.getElementById('closeChannelsBtn').style.display = 'block';
+  });
+  document.getElementById('closeChannelsBtn').addEventListener('click', () => {
+    document.getElementById('channelsSidebar').classList.remove('open');
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anúncios — Admin Urca RP</title>
+  <link rel="stylesheet" href="main.css">
+</head>
+<body data-page="announcements">
+<div class="app-layout">
+  <div class="main-content">
+    <header class="page-header">
+      <button class="hamburger" id="hamburgerBtn"><span></span><span></span><span></span></button>
+      <span class="page-header-title">📢 Gerenciar Anúncios</span>
+    </header>
+
+    <main class="page-body">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Novo Anúncio</div></div>
+          <form id="announcementForm">
+            <div class="form-group">
+              <label class="form-label required">Título</label>
+              <input id="annTitle" class="form-control" type="text" maxlength="200" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label required">Conteúdo</label>
+              <textarea id="annContent" class="form-control" rows="8" required></textarea>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Tipo</label>
+                <select id="annType" class="form-control">
+                  <option value="news">Notícia</option>
+                  <option value="update">Atualização</option>
+                  <option value="warning">Aviso</option>
+                  <option value="event">Evento</option>
+                  <option value="maintenance">Manutenção</option>
+                </select>
+              </div>
+              <div class="form-group" style="display:flex;align-items:flex-end">
+                <label style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+                  <input id="annPinned" type="checkbox">
+                  <span>Fixar anúncio</span>
+                </label>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:flex-end">
+              <button type="submit" class="btn btn-primary">Publicar</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">Publicados</div></div>
+          <div id="announcementsAdminList">
+            <div class="loading-state"><div class="spinner spinner-sm"></div></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/notifications.js"></script>
+<script src="/js/sidebar.js"></script>
+<script src="/js/main.js"></script>
+<script>if (Api.isLoggedIn()) renderSidebar('admin');</script>
+<script src="/js/admin.js"></script>
+</body>
+</html>

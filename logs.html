@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Logs — Admin Urca RP</title>
+  <link rel="stylesheet" href="main.css">
+</head>
+<body data-page="logs">
+<div class="app-layout">
+  <div class="main-content">
+    <header class="page-header">
+      <button class="hamburger" id="hamburgerBtn"><span></span><span></span><span></span></button>
+      <span class="page-header-title">📜 Logs do Sistema</span>
+    </header>
+
+    <main class="page-body">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Auditoria</div>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Usuário</th>
+                <th>Ação</th>
+                <th>Entidade</th>
+                <th>IP</th>
+              </tr>
+            </thead>
+            <tbody id="logsTableBody">
+              <tr><td colspan="5" class="text-center"><div class="spinner spinner-sm" style="margin:auto"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="logsPagination"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/notifications.js"></script>
+<script src="/js/sidebar.js"></script>
+<script src="/js/main.js"></script>
+<script>if (Api.isLoggedIn()) renderSidebar('admin');</script>
+<script src="/js/admin.js"></script>
+</body>
+</html>

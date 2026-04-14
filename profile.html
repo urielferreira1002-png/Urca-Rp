@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perfil — Urca RP</title>
+  <link rel="stylesheet" href="main.css">
+  <style>
+    .profile-hero {
+      display: flex; align-items: center; gap: 24px;
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 28px; margin-bottom: 24px;
+    }
+    .profile-avatar {
+      width: 88px; height: 88px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-dark), var(--accent));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.25rem; font-weight: 700; color: var(--bg-primary);
+      flex-shrink: 0; overflow: hidden; border: 3px solid var(--border-accent);
+    }
+    .profile-avatar img { width:100%; height:100%; object-fit:cover; }
+    .profile-stat { text-align:center; }
+    .profile-stat .value { font-size:1.6rem; font-weight:700; color:var(--text-primary); }
+    .profile-stat .label { font-size:.72rem; color:var(--text-muted); text-transform:uppercase; }
+    .profile-stats-row { display:flex; gap:32px; margin-top:16px; }
+  </style>
+</head>
+<body>
+<div class="app-layout">
+  <div class="main-content">
+    <header class="page-header">
+      <button class="hamburger" id="hamburgerBtn"><span></span><span></span><span></span></button>
+      <span class="page-header-title">👤 Meu Perfil</span>
+    </header>
+
+    <main class="page-body">
+      <div id="profileContent">
+        <div class="loading-state" style="padding:60px;text-align:center"><div class="spinner"></div></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/notifications.js"></script>
+<script src="/js/sidebar.js"></script>
+<script src="/js/main.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  if (!Api.requireAuth()) return;
+  renderSidebar('profile');
+  initSidebar(); initHamburger();
+  await loadProfile();
+});
+
+async function loadProfile() {
+  try {
+    const data = await Api.get('/users/profile');
+    const u = data.user;
+    const stats = data.stats;
+
+    const initials = u.username.slice(0,2).toUpperCase();
+    const memberSince = new Date(u.created_at).toLocaleDateString('pt-BR',{year:'numeric',month:'long'});
+
+    document.getElementById('profileContent').innerHTML = `
+      <div class="profile-hero">
+        <div class="profile-avatar" id="avatarDisplay">
+          ${u.avatar_url
+            ? `<img src="${escapeHtml(u.avatar_url)}" alt="avatar" onerror="this.parentElement.textContent='${initials}'">`
+            : initials}
+        </div>
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <h2 style="margin:0">${escapeHtml(u.username)}</h2>
+            ${getRoleBadge(u.role)}
+          </div>
+          <div style="color:var(--text-muted);font-size:.8rem;margin-top:4px">
+            Membro desde ${memberSince}
+            ${u.player_id ? ` · ID do Jogador: <strong style="color:var(--accent)">#${u.player_id}</strong>` : ''}
+          </div>
+          ${u.bio ? `<p style="margin-top:10px;color:var(--text-secondary);font-size:.875rem">${escapeHtml(u.bio)}</p>` : ''}
+          <div class="profile-stats-row">
+            <div class="profile-stat"><div class="value">${stats.total_tickets}</div><div class="label">Tickets</div></div>
+            <div class="profile-stat"><div class="value">${stats.open_tickets}</div><div class="label">Abertos</div></div>
+            <div class="profile-stat">
+              <div class="value" style="color:${stats.whitelist_status==='approved'?'var(--success)':stats.whitelist_status==='pending'?'var(--warning)':'var(--error)'}">
+                ${stats.whitelist_status === 'approved' ? '✓' : stats.whitelist_status === 'pending' ? '⏳' : '—'}
+              </div>
+              <div class="label">Whitelist</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">✏️ Editar Perfil</div>
+        </div>
+        <form id="editProfileForm" novalidate>
+          <div class="form-group">
+            <label class="form-label">URL do Avatar</label>
+            <input type="url" id="avatarUrl" class="form-control"
+                   placeholder="https://..." value="${escapeHtml(u.avatar_url||'')}">
+            <div class="form-hint">Link direto para uma imagem (recomendado: 300×300px)</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Bio / Descrição</label>
+            <textarea id="bioText" class="form-control" rows="3" maxlength="300"
+                      placeholder="Fale um pouco sobre você...">${escapeHtml(u.bio||'')}</textarea>
+            <div class="form-hint"><span id="bioLen">${(u.bio||'').length}</span>/300 caracteres</div>
+          </div>
+          <div style="display:flex;justify-content:flex-end">
+            <button type="submit" class="btn btn-primary" id="saveProfileBtn">💾 Salvar Alterações</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card" style="margin-top:20px">
+        <div class="card-header"><div class="card-title">🔒 Segurança da Conta</div></div>
+        <div style="color:var(--text-secondary);font-size:.875rem;margin-bottom:14px">
+          Para alterar sua senha, utilize a página de recuperação de senha.
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a href="/forgot-password.html" class="btn btn-secondary btn-sm">🔑 Alterar Senha</a>
+          <button class="btn btn-danger btn-sm" onclick="logout()">🚪 Sair da Conta</button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('bioText').addEventListener('input', () => {
+      document.getElementById('bioLen').textContent = document.getElementById('bioText').value.length;
+    });
+
+    document.getElementById('editProfileForm').addEventListener('submit', saveProfile);
+  } catch (err) {
+    document.getElementById('profileContent').innerHTML =
+      `<div class="alert alert-error">${escapeHtml(err.message)}</div>`;
+  }
+}
+
+async function saveProfile(e) {
+  e.preventDefault();
+  const btn = document.getElementById('saveProfileBtn');
+  showLoading(btn, 'Salvando...');
+  try {
+    const payload = {
+      avatar_url: document.getElementById('avatarUrl').value.trim() || null,
+      bio:        document.getElementById('bioText').value.trim() || null
+    };
+    await Api.put('/users/profile', payload);
+    Toast.success('Perfil atualizado com sucesso!');
+    await loadProfile();
+  } catch (err) {
+    if (err.errors) err.errors.forEach(e => Toast.error(e.msg));
+    else Toast.error(err.message);
+    hideLoading(btn);
+  }
+}
+</script>
+</body>
+</html>

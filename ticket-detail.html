@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ticket — Urca RP</title>
+  <link rel="stylesheet" href="main.css">
+  <style>
+    .ticket-thread { display:flex; flex-direction:column; gap:12px; margin-bottom:24px; }
+    .thread-msg { padding:14px 18px; border-radius:var(--radius-md); border:1px solid var(--border); }
+    .thread-msg.staff  { border-left:3px solid var(--accent); background:var(--bg-elevated); }
+    .thread-msg.system { border-left:3px solid var(--info); background:var(--info-bg); color:var(--info); font-size:.8rem; }
+    .thread-msg-header { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+    .thread-msg-body   { color:var(--text-secondary); font-size:.9rem; white-space:pre-wrap; word-break:break-word; line-height:1.7; }
+    .ticket-info-bar   { display:flex; flex-wrap:wrap; gap:12px; padding:14px 18px; background:var(--bg-surface); border:1px solid var(--border); border-radius:var(--radius-md); margin-bottom:20px; font-size:.8rem; color:var(--text-muted); }
+    .ticket-info-bar span strong { color:var(--text-primary); margin-left:4px; }
+  </style>
+</head>
+<body>
+<div class="app-layout">
+  <div class="main-content">
+    <header class="page-header">
+      <button class="hamburger" id="hamburgerBtn"><span></span><span></span><span></span></button>
+      <a href="/tickets.html" class="btn btn-ghost btn-sm">← Tickets</a>
+      <span class="page-header-title" id="headerTitle">Carregando...</span>
+      <div class="header-actions" id="headerActions"></div>
+    </header>
+
+    <main class="page-body">
+      <div id="ticketContent">
+        <div class="loading-state" style="padding:60px;text-align:center"><div class="spinner"></div></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/notifications.js"></script>
+<script src="/js/sidebar.js"></script>
+<script src="/js/main.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const ticketId = params.get('id');
+
+document.addEventListener('DOMContentLoaded', async () => {
+  if (!Api.requireAuth()) return;
+  renderSidebar('tickets');
+  initSidebar(); initHamburger();
+  if (!ticketId) { Toast.error('Ticket não especificado.'); return; }
+  await loadTicket();
+});
+
+async function loadTicket() {
+  try {
+    const data = await Api.get(`/tickets/${ticketId}`);
+    const t = data.ticket;
+    const msgs = data.messages;
+    const user = Api.getUser();
+
+    document.getElementById('headerTitle').textContent = `${t.ticket_number} — ${t.subject}`;
+
+    const canClose = (t.status !== 'closed') &&
+      (t.user_id === user.id || ['helper','moderator','admin','owner'].includes(user.role));
+
+    if (canClose) {
+      document.getElementById('headerActions').innerHTML = `
+        <button class="btn btn-danger btn-sm" onclick="closeTicket()">🔒 Fechar Ticket</button>
+      `;
+    }
+
+    const catLabels = { support:'Suporte', question:'Dúvida', appeal:'Recurso', bug:'Bug', other:'Outro' };
+    const prioClass  = { low:'', medium:'text-warning', high:'text-error', urgent:'text-error' };
+
+    document.getElementById('ticketContent').innerHTML = `
+      <div class="ticket-info-bar">
+        <span>📋 Número: <strong>${t.ticket_number}</strong></span>
+        <span>📂 Categoria: <strong>${catLabels[t.category] || t.category}</strong></span>
+        <span>🔼 Prioridade: <strong class="${prioClass[t.priority]||''}">${t.priority.toUpperCase()}</strong></span>
+        <span>🔄 Status: <strong>${getStatusBadge(t.status)}</strong></span>
+        ${t.assigned_username ? `<span>👤 Staff: <strong>${escapeHtml(t.assigned_username)}</strong></span>` : ''}
+        <span>📅 Aberto: <strong>${formatDate(t.created_at)}</strong></span>
+      </div>
+
+      <div class="ticket-thread" id="ticketThread">
+        ${msgs.map(renderMsg).join('')}
+      </div>
+
+      ${t.status !== 'closed' ? `
+        <div class="card">
+          <div class="card-header" style="margin-bottom:12px"><div class="card-title">💬 Responder</div></div>
+          <textarea id="replyText" class="form-control" rows="4" placeholder="Digite sua resposta..."></textarea>
+          <div style="display:flex;justify-content:flex-end;margin-top:10px">
+            <button class="btn btn-primary" onclick="sendReply()" id="replyBtn">📤 Enviar</button>
+          </div>
+        </div>
+      ` : `
+        <div class="alert alert-info">🔒 Este ticket está fechado. Abra um novo ticket se precisar de mais ajuda.</div>
+      `}
+    `;
+  } catch (err) {
+    document.getElementById('ticketContent').innerHTML = `<div class="alert alert-error">${escapeHtml(err.message)}</div>`;
+  }
+}
+
+function renderMsg(msg) {
+  const isStaff = msg.is_staff_response;
+  const cls = isStaff ? 'thread-msg staff' : 'thread-msg';
+  const roleBadge = getRoleBadge(msg.role);
+  return `
+    <div class="${cls}">
+      <div class="thread-msg-header">
+        <div class="avatar avatar-sm">${escapeHtml(msg.username[0].toUpperCase())}</div>
+        <strong style="font-size:.875rem">${escapeHtml(msg.username)}</strong>
+        ${roleBadge}
+        ${isStaff ? '<span class="badge" style="background:var(--accent-glow);color:var(--accent)">Staff</span>' : ''}
+        <span style="margin-left:auto;font-size:.73rem;color:var(--text-muted)">${formatDate(msg.created_at)}</span>
+      </div>
+      <div class="thread-msg-body">${escapeHtml(msg.message)}</div>
+    </div>
+  `;
+}
+
+async function sendReply() {
+  const btn  = document.getElementById('replyBtn');
+  const text = document.getElementById('replyText').value.trim();
+  if (!text) { Toast.warning('Digite uma mensagem.'); return; }
+
+  showLoading(btn, 'Enviando...');
+  try {
+    await Api.post(`/tickets/${ticketId}/reply`, { message: text });
+    Toast.success('Resposta enviada!');
+    await loadTicket();
+  } catch (err) {
+    Toast.error(err.message);
+    hideLoading(btn);
+  }
+}
+
+async function closeTicket() {
+  if (!confirm('Fechar este ticket?')) return;
+  try {
+    await Api.put(`/tickets/${ticketId}/close`, {});
+    Toast.success('Ticket fechado.');
+    await loadTicket();
+  } catch (err) {
+    Toast.error(err.message);
+  }
+}
+</script>
+</body>
+</html>

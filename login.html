@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Urca RP</title>
+  <link rel="stylesheet" href="main.css">
+</head>
+<body>
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-icon">U</div>
+      <h1 class="display-font">Urca RP</h1>
+      <p>Bem-vindo de volta! Faça login para continuar.</p>
+    </div>
+
+    <form id="loginForm" novalidate>
+      <div class="form-group">
+        <label class="form-label required" for="login">Email ou Username</label>
+        <input type="text" id="login" name="login" class="form-control"
+               placeholder="seu@email.com ou seu_nick" autocomplete="username" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label required" for="password">Senha</label>
+        <div style="position:relative">
+          <input type="password" id="password" name="password" class="form-control"
+                 placeholder="••••••••" autocomplete="current-password" required>
+          <button type="button" onclick="togglePassword('password')"
+                  style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:.9rem">
+            👁️
+          </button>
+        </div>
+      </div>
+
+      <div style="text-align:right;margin-bottom:16px">
+        <a href="forgot-password.html" style="font-size:.8rem;color:var(--text-muted)">Esqueci minha senha</a>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full btn-lg">
+        Entrar
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      Não tem uma conta? <a href="register.html">Cadastre-se</a>
+    </div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/notifications.js"></script>
+<script src="/js/auth.js"></script>
+<script>
+function togglePassword(id) {
+  const el = document.getElementById(id);
+  if (el) el.type = el.type === 'password' ? 'text' : 'password';
+}
+</script>
+</body>
+</html>

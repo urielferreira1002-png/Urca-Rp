@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Denúncias — Urca RP</title>
+  <link rel="stylesheet" href="main.css">
+</head>
+<body>
+<div class="app-layout">
+  <div class="main-content">
+    <header class="page-header">
+      <button class="hamburger" id="hamburgerBtn"><span></span><span></span><span></span></button>
+      <span class="page-header-title">🚨 Denúncias</span>
+      <div class="header-actions">
+        <button class="btn btn-primary btn-sm" onclick="document.getElementById('newReportModal').classList.add('active')">
+          + Nova Denúncia
+        </button>
+      </div>
+    </header>
+
+    <main class="page-body">
+      <div class="card mb-lg">
+        <div class="card-header">
+          <div class="card-title">ℹ️ Como denunciar</div>
+        </div>
+        <div style="color:var(--text-secondary);font-size:.875rem;line-height:1.8">
+          Use este formulário para denunciar jogadores que estejam violando as regras do servidor.
+          Forneça o máximo de detalhes possível e inclua evidências (screenshots, vídeos) quando disponível.
+          Falsas denúncias podem resultar em punições.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Minhas Denúncias</div>
+          <button class="btn btn-secondary btn-sm" onclick="loadReports()">🔄</button>
+        </div>
+        <div id="reportsList">
+          <div class="loading-state"><div class="spinner spinner-sm"></div></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Modal: Nova Denúncia -->
+<div class="modal-overlay" id="newReportModal">
+  <div class="modal" style="max-width:540px">
+    <div class="modal-header">
+      <div class="modal-title">🚨 Nova Denúncia</div>
+      <button class="modal-close" onclick="document.getElementById('newReportModal').classList.remove('active')">×</button>
+    </div>
+
+    <form id="reportForm" novalidate>
+      <div class="form-group">
+        <label class="form-label required">Jogador Denunciado</label>
+        <input type="text" id="reportedPlayer" class="form-control"
+               placeholder="Nome do personagem ou username" maxlength="100" required>
+        <div class="form-hint">Informe o nome do personagem in-game ou o username do fórum.</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label required">Categoria</label>
+        <select id="reportCategory" class="form-control" required>
+          <option value="">Selecione a infração...</option>
+          <option value="cheating">🎮 Trapaça / Cheat</option>
+          <option value="harassment">😡 Assédio / Desrespeito</option>
+          <option value="metagaming">🧠 Metagaming</option>
+          <option value="powergaming">💪 Powergaming</option>
+          <option value="rdm">💥 RDM (Random Death Match)</option>
+          <option value="vdm">🚗 VDM (Vehicle Death Match)</option>
+          <option value="exploits">🔧 Abuso de Bugs / Exploits</option>
+          <option value="other">📌 Outro</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label required">Descrição</label>
+        <textarea id="reportDescription" class="form-control" rows="5"
+                  placeholder="Descreva detalhadamente o ocorrido: o que aconteceu, quando, onde (localização no mapa) e quem estava envolvido."
+                  minlength="50" required></textarea>
+        <div class="form-hint" id="descCounter">Mínimo de 50 caracteres</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Evidências (link)</label>
+        <input type="url" id="reportEvidence" class="form-control"
+               placeholder="https://youtube.com/... ou https://imgur.com/...">
+        <div class="form-hint">Link para screenshot, vídeo ou gravação da situação.</div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px">
+        <button type="button" class="btn btn-secondary" onclick="document.getElementById('newReportModal').classList.remove('active')">
+          Cancelar
+        </button>
+        <button type="submit" class="btn btn-danger" id="submitReportBtn">
+          🚨 Enviar Denúncia
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/notifications.js"></script>
+<script src="/js/sidebar.js"></script>
+<script src="/js/main.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  if (!Api.requireAuth()) return;
+  renderSidebar('reports');
+  initSidebar(); initHamburger();
+  await loadReports();
+
+  const desc = document.getElementById('reportDescription');
+  desc.addEventListener('input', () => {
+    const len = desc.value.length;
+    const el = document.getElementById('descCounter');
+    if (len < 50) {
+      el.textContent = `Mínimo de 50 caracteres (${len}/50)`;
+      el.style.color = 'var(--error)';
+    } else {
+      el.textContent = `${len} caracteres`;
+      el.style.color = 'var(--text-muted)';
+    }
+  });
+});
+
+
+async function loadReports() {
+  const container = document.getElementById('reportsList');
+  container.innerHTML = '<div class="loading-state" style="padding:20px;text-align:center"><div class="spinner spinner-sm"></div></div>';
+
+  try {
+    const data = await Api.get('/reports/my');
+    const reports = data.reports;
+
+    if (reports.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">🚨</div>
+          <h3>Nenhuma denúncia enviada</h3>
+          <p>Se presenciar uma infração das regras, não hesite em denunciar.</p>
+        </div>
+      `;
+      return;
+    }
+
+    const catLabel = {
+      cheating:'Trapaça', harassment:'Assédio', metagaming:'Metagaming',
+      powergaming:'Powergaming', rdm:'RDM', vdm:'VDM', exploits:'Exploits', other:'Outro'
+    };
+
+    container.innerHTML = `<div class="table-container">
+      <table>
+        <thead>
+          <tr><th>Denunciado</th><th>Categoria</th><th>Status</th><th>Data</th></tr>
+        </thead>
+        <tbody>
+          ${reports.map(r => `<tr>
+            <td><strong>${escapeHtml(r.reported_player)}</strong></td>
+            <td>${catLabel[r.category] || r.category}</td>
+            <td>${getStatusBadge(r.status)}</td>
+            <td>${formatDateShort(r.created_at)}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+  } catch (err) {
+    container.innerHTML = `<div class="empty-state"><p>Erro: ${escapeHtml(err.message)}</p></div>`;
+  }
+}
+
+document.getElementById('reportForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('submitReportBtn');
+  showLoading(btn, 'Enviando...');
+
+  try {
+    const payload = {
+      reported_player:  document.getElementById('reportedPlayer').value.trim(),
+      category:         document.getElementById('reportCategory').value,
+      description:      document.getElementById('reportDescription').value.trim(),
+      evidence_url:     document.getElementById('reportEvidence').value.trim() || null
+    };
+
+    if (!payload.category) { Toast.error('Selecione uma categoria.'); hideLoading(btn); return; }
+    if (payload.description.length < 50) { Toast.error('Descrição muito curta (mín. 50 caracteres).'); hideLoading(btn); return; }
+
+    await Api.post('/reports', payload);
+    Toast.success('Denúncia enviada! Nossa equipe irá analisar em breve.');
+    document.getElementById('newReportModal').classList.remove('active');
+    document.getElementById('reportForm').reset();
+    await loadReports();
+  } catch (err) {
+    if (err.errors) err.errors.forEach(e => Toast.error(e.msg));
+    else Toast.error(err.message);
+    hideLoading(btn);
+  }
+});
+</script>
+</body>
+</html>
